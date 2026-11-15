@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../app.css";
   import { SvelteTheme } from "svelte-themes";
   import { Toaster } from "svelte-french-toast";
   import Cursor from "$lib/components/Cursor.svelte";

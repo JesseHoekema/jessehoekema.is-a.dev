@@ -1,5 +1,4 @@
 <script lang="ts">
-    import '../app.css';
     import { onMount } from "svelte";
     import ThemeToggle from "$lib/components/ThemeToggle.svelte";
     import Profile from "$lib/components/Profile.svelte";
@@ -89,11 +88,11 @@
 </div>
 
 <div class="main">
-    <Donate />
     <Profile />
     <Widgets {track} {codingSession} {status} {usernameText} />
     <About />
     <Skills />
     <Projects />
     <Contact />
+    <Donate />
 </div>

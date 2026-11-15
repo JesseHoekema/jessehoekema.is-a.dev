@@ -1,7 +1,3 @@
-<script>
-    import { goto } from "$app/navigation";
-</script>
-
 <div class="projects">
     <h1 class="title projects-title">Projects</h1>
     <div class="project-grid">
@@ -10,7 +6,7 @@
             <p class="des-project">
                 An app to get all tests that you have<br />
                 in somtoday and learn for them<br />
-                all in one dashboard <a href="https://toetsenbord.app" class="text-blue-500 underline">find it here</a>
+                all in one dashboard <a href="https://toetsenbord.app" class="link">find it here</a>
             </p>
             <img
                 src="assets/tools/toetsenbord.svg"
@@ -78,7 +74,7 @@
             <h1 class="title-project">Peaky Blinders</h1>
             <p class="des-project">
                 I made the site for Peaky Blinders<br />
-                Go to <a href="https://pk.edyt.lol/">the site</a>
+                Go to <a href="https://pk.edyt.lol/" class="link">the site</a>
             </p>
             <img src="assets/tools/pk.svg" class="toolicons" alt="Tool Icons" />
         </div>
@@ -91,6 +87,7 @@
                 You can find and install it
                 <a
                     href="https://chromewebstore.google.com/detail/jhbrowser-tabs/ofghhehidddjmbpcgkipclkenmdkkacn"
+                    class="link"
                     >here</a
                 >
             </p>
@@ -102,10 +99,6 @@
         </div>
     </div>
     <div class="moreDiv">
-        <p>&#8203;</p>
-        <a href="/projects" id="moreButton" data-sveltekit-reload>
-            <button>More</button>
-        </a>
-        <p>&#8203;</p>
+        <a href="/projects" class="more-link">More projects</a>
     </div>
 </div>

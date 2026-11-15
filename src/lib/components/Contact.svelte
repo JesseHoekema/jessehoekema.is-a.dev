@@ -13,7 +13,6 @@
 
   function handleSuccess(token: string) {
     turnstileToken = token;
-    console.log(token);
   }
 
   onMount(() => {
@@ -39,6 +38,8 @@
 
     const data = { name, email, message, turnstileToken };
 
+    sendDisabled = true;
+
     try {
       await toast.promise(
         fetch("https://contactmin.jessehoekema.com/api/send", {
@@ -56,17 +57,16 @@
         },
       );
 
-      sendDisabled = true;
-
       name = "";
       email = "";
       message = "";
-      turnstileToken = "";
-
-      (window as any).turnstile.reset(widgetId);
-      sendDisabled = false;
     } catch (err) {
       console.error(err);
+    } finally {
+      // Turnstile tokens are single-use, so get a fresh one either way.
+      turnstileToken = "";
+      (window as any).turnstile?.reset(widgetId);
+      sendDisabled = false;
     }
   }
 </script>
@@ -74,34 +74,47 @@
 <div class="contact">
   <h1 class="title">Contact</h1>
   <div class="contact-div">
-    <input type="text" class="input-1" placeholder="Name" bind:value={name} />
-    <br />
-    <input
-      type="text"
-      class="input-1"
-      placeholder="Email"
-      style="margin-top: 10px;"
-      bind:value={email}
-    />
-    <br />
-    <textarea
-      class="input-2"
-      placeholder="Your Message"
-      style="margin-top: 10px;"
-      bind:value={message}
-    ></textarea>
-    <br />
+    <form on:submit|preventDefault={handleSubmit}>
+      <label class="sr-only" for="contact-name">Name</label>
+      <input
+        id="contact-name"
+        type="text"
+        class="input-1"
+        placeholder="Name"
+        autocomplete="name"
+        required
+        bind:value={name}
+      />
+      <br />
+      <label class="sr-only" for="contact-email">Email</label>
+      <input
+        id="contact-email"
+        type="email"
+        class="input-1"
+        placeholder="Email"
+        autocomplete="email"
+        required
+        style="margin-top: 10px;"
+        bind:value={email}
+      />
+      <br />
+      <label class="sr-only" for="contact-message">Your message</label>
+      <textarea
+        id="contact-message"
+        class="input-2"
+        placeholder="Your Message"
+        required
+        style="margin-top: 10px;"
+        bind:value={message}
+      ></textarea>
+      <br />
 
-    <div id="turnstile-container"></div>
+      <div id="turnstile-container"></div>
 
-    <button
-      class="send-btn"
-      type="button"
-      on:click={handleSubmit}
-      disabled={sendDisabled}
-    >
-      Send
-    </button>
+      <button class="send-btn" type="submit" disabled={sendDisabled}>
+        {sendDisabled ? "Sending..." : "Send"}
+      </button>
+    </form>
 
     <div class="alternate-contact">
       <p class="alternate-text">OR...</p>
