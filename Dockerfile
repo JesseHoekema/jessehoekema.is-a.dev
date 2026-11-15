@@ -2,12 +2,13 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pinned: pnpm@latest changes major versions and broke the install.
+RUN corepack enable && corepack prepare pnpm@10.33.2 --activate
 
-COPY package*.json ./
-COPY pnpm-lock.yaml* ./
+# pnpm-workspace.yaml allows the esbuild build script; .npmrc holds install settings.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
-RUN pnpm install --frozen-lockfile || pnpm install
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
@@ -21,8 +22,6 @@ RUN pnpm prune --production
 FROM node:24-alpine
 
 WORKDIR /app
-
-RUN corepack enable && corepack prepare pnpm@latest --activate
 
 COPY --from=builder /app/build ./build
 COPY --from=builder /app/node_modules ./node_modules
