@@ -14,57 +14,26 @@
     export let data: PageData;
 
     let track: Track | null = data.track;
-    const username = "jessehoekema";
-    let socket: WebSocket;
     let codingSession: string = data.codingSession;
     let status: string = data.status;
     let usernameText: string = data.usernameText;
 
-    function updateTrackInfo(newTrack: Track | null) {
-        track = newTrack;
-    }
+    let nowPlaying = false;
 
     onMount(() => {
-        socket = new WebSocket("wss://lastfm.jessehoekema.com");
+        const source = new EventSource("/api/now-playing");
 
-        socket.onopen = () => {
-            console.log("Connected to LastFM WebSocket");
-            
-            socket.send(JSON.stringify({
-                type: "set_username",
-                username: username
-            }));
+        source.onmessage = (event) => {
+            const current = JSON.parse(event.data);
+            nowPlaying = current !== null;
+            // When playback stops, keep showing the last track.
+            if (current) track = current;
         };
 
-        socket.onmessage = (event) => {
-            const parsed = JSON.parse(event.data);
-            const messageType = parsed.type;
-            const data = parsed.data;
+        // The browser reconnects by itself; until then we can't claim it's live.
+        source.onerror = () => (nowPlaying = false);
 
-            if (messageType === "connected") {
-                console.log("WebSocket connected:", parsed.message);
-            }
-
-            if (messageType === "username_set") {
-                console.log("Username set:", parsed.username);
-            }
-
-            if (messageType === "track_update") {
-                updateTrackInfo(data);
-            }
-
-            if (messageType === "error") {
-                console.error("WebSocket Error:", parsed.message);
-                updateTrackInfo(null);
-            }
-        };
-
-        socket.onerror = (error) => {
-            console.error("WebSocket Error:", error);
-            updateTrackInfo(null);
-        };
-
-        return () => socket.close();
+        return () => source.close();
     });
 </script>
 
@@ -89,7 +58,7 @@
 
 <div class="main">
     <Profile />
-    <Widgets {track} {codingSession} {status} {usernameText} />
+    <Widgets {track} {nowPlaying} {codingSession} {status} {usernameText} />
     <About />
     <Skills />
     <Projects />

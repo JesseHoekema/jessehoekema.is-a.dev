@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	
 	export let track: Track | null;
+	export let nowPlaying = false;
     export let codingSession: string;
     export let status: string | 'offline';
     export let usernameText: string | 'Jessi Flessi';
@@ -93,7 +94,7 @@
 				tabindex="0"
 				style="cursor: grab;"
 			>
-				<h1>Spotify last listened</h1>
+				<h1>{nowPlaying ? 'Spotify now playing' : 'Spotify last listened'}</h1>
 				<div class="track-info">
 					<div class="cover">
 						<img
@@ -111,15 +112,11 @@
 							{#if track}
 								{track.name}
 							{:else}
-								Loading...
+								Nothing played yet
 							{/if}
 						</p>
 						<p id="track-artist" style="margin-top: 0px;">
-							{#if track}
-								{track.artist}
-							{:else}
-								Artist Name
-							{/if}
+							{track?.artist ?? ''}
 						</p>
 					</div>
 				</div>
