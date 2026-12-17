@@ -128,6 +128,8 @@
         >
           <MessageCircle size={24} />
         </a>
+        <!-- Tells Cloudflare not to obfuscate this address, which would add an extra script. -->
+        {@html "<!--email_off-->"}
         <a
           class="icon-link"
           href="mailto:me@jessehoekema.com"
@@ -135,6 +137,7 @@
         >
           <Mail size={24} />
         </a>
+        {@html "<!--/email_off-->"}
       </div>
     </div>
   </div>

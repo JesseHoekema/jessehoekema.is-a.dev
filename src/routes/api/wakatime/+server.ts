@@ -1,5 +1,4 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import axios from "axios";
 import { HACKATIME_API_KEY } from "$env/static/private";
 
 export const GET: RequestHandler = async () => {
@@ -18,17 +17,22 @@ export const GET: RequestHandler = async () => {
   }
 
   try {
-    const response = await axios.get(
+    const response = await fetch(
       `https://hackatime.hackclub.com/api/hackatime/v1/users/current/statusbar/today`,
       {
         headers: {
           Authorization: `Bearer ${apiKey}`,
         },
-        timeout: 2000,
+        signal: AbortSignal.timeout(2000),
       },
     );
 
-    const { total_seconds, text } = response.data.data.grand_total;
+    if (!response.ok) {
+      throw new Error(`Hackatime request failed: ${response.status}`);
+    }
+
+    const { data } = await response.json();
+    const { total_seconds, text } = data.grand_total;
     const hours = Math.floor(total_seconds / 3600);
     const minutes = Math.floor((total_seconds % 3600) / 60);
 
@@ -41,23 +45,6 @@ export const GET: RequestHandler = async () => {
     });
   } catch (error) {
     console.error("Hackatime API error:", error);
-
-    if (axios.isAxiosError(error) && !error.response) {
-      return new Response(
-        JSON.stringify({
-          hours: 0,
-          minutes: 0,
-          message: "not coded today",
-        }),
-        {
-          status: 200,
-          headers: {
-            "Access-Control-Allow-Origin": "*",
-            "Content-Type": "application/json",
-          },
-        },
-      );
-    }
 
     return new Response(
       JSON.stringify({
